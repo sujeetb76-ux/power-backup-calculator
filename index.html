@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltSmart Calc — Free Inverter, Battery, Solar & Electricity Bill Calculator</title>
+  <meta name="description" content="Free 4-in-1 Power Backup & Electricity Calculator Hub. Calculate inverter battery backup hours, required inverter VA & battery Ah, appliance electricity bill cost, and rooftop solar system size." />
+  <meta name="keywords" content="inverter battery backup calculator, inverter size calculator, electricity bill calculator, appliance power consumption calculator, solar panel calculator" />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #f59e0b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --result-bg: #f0fdfa;
+      --result-border: #99f6e4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+      color: #ffffff;
+      padding: 2rem 1rem 2.5rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      max-width: 680px;
+      margin: 0 auto;
+      color: #cbd5e1;
+      font-size: 1rem;
+    }
+
+    .currency-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .currency-bar select {
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      border-radius: 6px;
+      padding: 0.25rem 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: -1.5rem auto 2rem;
+      padding: 0 1rem;
+    }
+
+    /* Ad Slot Placeholder (Clean & AdSense Policy Compliant) */
+    .ad-banner {
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 0.75rem;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 0.6rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.25);
+    }
+
+    /* Calculator Card */
+    .calc-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .calc-panel.active { display: block; }
+
+    .calc-panel h2 {
+      font-size: 1.35rem;
+      margin-bottom: 0.35rem;
+      color: var(--text);
+    }
+
+    .calc-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input, select {
+      padding: 0.7rem 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    /* Appliance Quick Builder */
+    .appliance-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .appliance-box h3 {
+      font-size: 0.95rem;
+      margin-bottom: 0.75rem;
+      color: #1e293b;
+    }
+
+    .appliance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .app-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .app-item input {
+      width: 54px;
+      padding: 0.3rem;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 0.85rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    /* Result Box */
+    .result-box {
+      margin-top: 1.5rem;
+      background: var(--result-bg);
+      border: 1px solid var(--result-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      padding: 0.9rem;
+      border-radius: 9px;
+      border: 1px solid #ccfbf1;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 0.2rem;
+    }
+
+    .stat-sub {
+      font-size: 0.82rem;
+      color: #64748b;
+      margin-top: 0.2rem;
+    }
+
+    .rec-tip {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid #99f6e4;
+      font-size: 0.92rem;
+      color: #115e59;
+    }
+
+    /* SEO & Educational Section */
+    .info-section {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      margin-top: 1.75rem;
+    }
+
+    .info-section h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .info-section h3 {
+      font-size: 1.05rem;
+      margin: 1.1rem 0 0.35rem;
+      color: #1e293b;
+    }
+
+    .info-section p, .info-section li {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .info-section ul {
+      padding-left: 1.25rem;
+      margin-top: 0.4rem;
+    }
+
+    /* Footer & Modals */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem 3rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.25rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 0.88rem;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-content {
+      background: #ffffff;
+      max-width: 600px;
+      width: 100%;
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+    }
+
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 6px;
+      padding: 0.3rem 0.65rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 700px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.45rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>⚡ VoltSmart Power & Electricity Calculator Hub</h1>
+    <p>Instant, accurate tools to calculate inverter battery backup time, inverter sizing, appliance electricity bills, and rooftop solar capacity.</p>
+    <div class="currency-bar">
+      <span>Display Currency:</span>
+      <select id="currencySelect" onchange="updateCurrency()">
+        <option value="INR" selected>₹ INR (India)</option>
+        <option value="USD">$ USD (Global / US)</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top AdSense Slot -->
+    <div class="ad-banner">
+      Advertisement Space — Paste Google AdSense Display Unit Here
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tab1', this)">1. Battery Backup Time</button>
+      <button class="tab-btn" onclick="switchTab('tab2', this)">2. Inverter & Battery Size</button>
+      <button class="tab-btn" onclick="switchTab('tab3', this)">3. Electricity Bill Cost</button>
+      <button class="tab-btn" onclick="switchTab('tab4', this)">4. Solar System Sizing</button>
+    </div>
+
+    <!-- CALCULATOR 1: BATTERY BACKUP TIME -->
+    <section id="tab1" class="calc-panel active">
+      <h2>Inverter Battery Backup Runtime Calculator</h2>
+      <p class="calc-desc">Select the appliances you want to run during a power cut and enter your battery rating to find exact backup hours.</p>
+
+      <div class="appliance-box">
+        <h3>Step 1: Select Appliances Running on Inverter</h3>
+        <div class="appliance-grid">
+          <div class="app-item"><span>Ceiling Fan (75W)</span><input type="number" id="b_fan" min="0" value="2" onchange="calcBackup()"></div>
+          <div class="app-item"><span>LED Bulb (10W)</span><input type="number" id="b_led" min="0" value="4" onchange="calcBackup()"></div>
+          <div class="app-item"><span>LED TV (100W)</span><input type="number" id="b_tv" min="0" value="1" onchange="calcBackup()"></div>
+          <div class="app-item"><span>Wi-Fi Router (15W)</span><input type="number" id="b_wifi" min="0" value="1" onchange="calcBackup()"></div>
+          <div class="app-item"><span>Laptop / PC (65W)</span><input type="number" id="b_laptop" min="0" value="1" onchange="calcBackup()"></div>
+          <div class="app-item"><span>Extra Load (Watts)</span><input type="number" id="b_custom" min="0" value="0" onchange="calcBackup()"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="b_ah">Battery Capacity (Ah)</label>
+          <select id="b_ah" onchange="calcBackup()">
+            <option value="100">100 Ah</option>
+            <option value="120">120 Ah</option>
+            <option value="150" selected>150 Ah (Standard Home)</option>
+            <option value="180">180 Ah</option>
+            <option value="200">200 Ah (Heavy Duty)</option>
+            <option value="220">220 Ah</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="b_volt">System Voltage (Single vs. Double Battery)</label>
+          <select id="b_volt" onchange="calcBackup()">
+            <option value="12" selected>12V (1 Battery System)</option>
+            <option value="24">24V (2 Batteries in Series)</option>
+            <option value="48">48V (4 Batteries in Series)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="calcBackup()">Calculate Backup Time</button>
+
+      <div class="result-box" id="res1">
+        <div class="result-grid">
+          <div class="stat-card">
+            <div class="stat-label">Estimated Backup Time</div>
+            <div class="stat-value" id="r1_hours">3 hrs 45 mins</div>
+            <div class="stat-sub">At 80% usable battery efficiency</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Connected Load</div>
+            <div class="stat-value" id="r1_watts">370 W</div>
+            <div class="stat-sub">Combined appliance draw</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Stored Energy</div>
+            <div class="stat-value" id="r1_wh">1,800 Wh</div>
+            <div class="stat-sub">1.8 kWh total battery bank</div>
+          </div>
+        </div>
+        <div class="rec-tip" id="r1_tip">
+          💡 <strong>Tip:</strong> Turning off the LED TV (100W) during an outage will extend your backup time significantly.
+        </div>
+      </div>
+    </section>
+
+    <!-- CALCULATOR 2: INVERTER & BATTERY SIZE FINDER -->
+    <section id="tab2" class="calc-panel">
+      <h2>Inverter VA & Battery Ah Size Recommender</h2>
+      <p class="calc-desc">Find out the right inverter capacity (VA) and battery size (Ah) you should buy for your home or shop.</p>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="s_watts">Total Running Load (Watts)</label>
+          <input type="number" id="s_watts" value="500" min="50" oninput="calcSizing()" />
+        </div>
+        <div class="form-group">
+          <label for="s_hours">Desired Backup Duration (Hours)</label>
+          <input type="number" id="s_hours" value="3" min="1" max="24" step="0.5" oninput="calcSizing()" />
+        </div>
+        <div class="form-group">
+          <label for="s_pf">Inverter Power Factor</label>
+          <select id="s_pf" onchange="calcSizing()">
+            <option value="0.8" selected>0.8 (Standard Pure Sine Wave)</option>
+            <option value="0.7">0.7 (Basic / Square Wave)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="s_volt">Preferred Battery Voltage</label>
+          <select id="s_volt" onchange="calcSizing()">
+            <option value="12" selected>12V (Single Battery)</option>
+            <option value="24">24V (Double Battery)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="calcSizing()">Find Recommended Inverter & Battery</button>
+
+      <div class="result-box">
+        <div class="result-grid">
+          <div class="stat-card">
+            <div class="stat-label">Minimum Inverter Rating</div>
+            <div class="stat-value" id="r2_va">800 VA</div>
+            <div class="stat-sub" id="r2_va_sub">Includes 25% safety margin</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Recommended Battery Size</div>
+            <div class="stat-value" id="r2_ah">160 Ah</div>
+            <div class="stat-sub" id="r2_ah_sub">Choose a 150Ah or 180Ah tubular battery</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Peak Surge Handling</div>
+            <div class="stat-value" id="r2_surge">625 W</div>
+            <div class="stat-sub">Safe continuous + startup headroom</div>
+          </div>
+        </div>
+        <div class="rec-tip" id="r2_tip">
+          ✅ <strong>Buying Advice:</strong> Always choose a <strong>Pure Sine Wave</strong> inverter to prevent fan humming and protect sensitive LED TVs and laptops.
+        </div>
+      </div>
+    </section>
+
+    <!-- CALCULATOR 3: ELECTRICITY BILL ESTIMATOR -->
+    <section id="tab3" class="calc-panel">
+      <h2>Appliance Electricity Bill & Unit Cost Calculator</h2>
+      <p class="calc-desc">Calculate how many units (kWh) an appliance consumes and how much money it adds to your monthly bill.</p>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="e_preset">Quick Select Common Appliance</label>
+          <select id="e_preset" onchange="applyPreset()">
+            <option value="custom">Custom Wattage</option>
+            <option value="1500" selected>1.5 Ton Split AC (1500W)</option>
+            <option value="1000">1.0 Ton Split AC (1000W)</option>
+            <option value="2000">Water Heater / Geyser (2000W)</option>
+            <option value="250">Double Door Refrigerator (250W)</option>
+            <option value="500">Washing Machine (500W)</option>
+            <option value="75">Ceiling Fan (75W)</option>
+            <option value="1000">1000W Halogen / Room Heater (1000W)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="e_watts">Appliance Power Rating (Watts)</label>
+          <input type="number" id="e_watts" value="1500" min="1" oninput="calcBill()" />
+        </div>
+        <div class="form-group">
+          <label for="e_hours">Hours Used Per Day</label>
+          <input type="number" id="e_hours" value="6" min="0.1" max="24" step="0.5" oninput="calcBill()" />
+        </div>
+        <div class="form-group">
+          <label for="e_rate">Electricity Rate per Unit / kWh (<span class="curr-sym">₹</span>)</label>
+          <input type="number" id="e_rate" value="8" min="0.01" step="0.1" oninput="calcBill()" />
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="calcBill()">Calculate Electricity Cost</button>
+
+      <div class="result-box">
+        <div class="result-grid">
+          <div class="stat-card">
+            <div class="stat-label">Daily Cost</div>
+            <div class="stat-value" id="r3_day">₹72.00</div>
+            <div class="stat-sub" id="r3_day_u">9.00 Units (kWh) / day</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Monthly Bill (30 Days)</div>
+            <div class="stat-value" id="r3_month">₹2,160.00</div>
+            <div class="stat-sub" id="r3_month_u">270.00 Units (kWh) / month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Yearly Cost (365 Days)</div>
+            <div class="stat-value" id="r3_year">₹26,280.00</div>
+            <div class="stat-sub" id="r3_year_u">3,285.00 Units (kWh) / year</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALCULATOR 4: SOLAR SYSTEM SIZING -->
+    <section id="tab4" class="calc-panel">
+      <h2>Rooftop Solar Panel & Savings Calculator</h2>
+      <p class="calc-desc">Enter your average monthly electricity bill to estimate the ideal solar system size (kW) and roof space required.</p>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="sol_bill">Average Monthly Electricity Bill (<span class="curr-sym">₹</span>)</label>
+          <input type="number" id="sol_bill" value="4000" min="10" oninput="calcSolar()" />
+        </div>
+        <div class="form-group">
+          <label for="sol_rate">Electricity Unit Rate (<span class="curr-sym">₹</span> / kWh)</label>
+          <input type="number" id="sol_rate" value="8" min="0.05" step="0.1" oninput="calcSolar()" />
+        </div>
+        <div class="form-group">
+          <label for="sol_sun">Peak Sun Hours Per Day</label>
+          <select id="sol_sun" onchange="calcSolar()">
+            <option value="4">4.0 Hours (Cloudy / Northern Regions)</option>
+            <option value="5" selected>5.0 Hours (Standard Sunny Climate)</option>
+            <option value="6">6.0 Hours (High Solar Radiation)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sol_panel">Solar Panel Wattage</label>
+          <select id="sol_panel" onchange="calcSolar()">
+            <option value="450">450W Mono PERC</option>
+            <option value="550" selected>550W Bifacial / Mono PERC</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="calcSolar()">Estimate Solar System Size</button>
+
+      <div class="result-box">
+        <div class="result-grid">
+          <div class="stat-card">
+            <div class="stat-label">Recommended Solar Size</div>
+            <div class="stat-value" id="r4_kw">4.0 kW</div>
+            <div class="stat-sub">Off-grid or On-grid rooftop plant</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Number of Solar Panels</div>
+            <div class="stat-value" id="r4_panels">8 Panels</div>
+            <div class="stat-sub" id="r4_panels_sub">Using 550W solar modules</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Shadow-Free Roof Area</div>
+            <div class="stat-value" id="r4_area">400 sq.ft</div>
+            <div class="stat-sub">Approx. 100 sq.ft per 1 kW</div>
+          </div>
+        </div>
+        <div class="rec-tip" id="r4_tip">
+          ☀️ <strong>Estimated Generation:</strong> This system will produce roughly <strong>500 units (kWh) per month</strong>, offsetting up to 90–100% of your electricity bill.
+        </div>
+      </div>
+    </section>
+
+    <!-- Middle AdSense Slot -->
+    <div class="ad-banner" style="margin-top: 1.5rem;">
+      Advertisement Space — Paste Second Google AdSense Unit Here
+    </div>
+
+    <!-- Educational Guide for Google Search Ranking (SEO) -->
+    <article class="info-section">
+      <h2>How Power Backup & Electricity Formulas Work</h2>
+      <p>Understanding basic electrical math prevents you from buying an undersized inverter or overpaying on your monthly power bill. All calculators on VoltSmart use standard electrical engineering formulas:</p>
+
+      <h3>1. Inverter Battery Backup Time Formula</h3>
+      <p><strong>Backup Hours = (Battery Ah × Battery Voltage × Efficiency) ÷ Total Load in Watts</strong></p>
+      <ul>
+        <li>Standard lead-acid and tubular batteries deliver roughly <strong>80% (0.80)</strong> usable efficiency due to inverter conversion loss and safe depth-of-discharge limits.</li>
+        <li>For example, a <strong>12V 150Ah</strong> battery stores 1,800Wh of raw energy and provides about <strong>1,440Wh</strong> of usable backup power.</li>
+      </ul>
+
+      <h3>2. Choosing the Right Inverter VA Rating</h3>
+      <p>Inverters are rated in <strong>VA (Volt-Amperes)</strong> rather than Watts. Divide your total running Watts by the inverter's Power Factor (typically 0.8) and add a 20–25% buffer for motor startup surges (like ceiling fans and refrigerators).</p>
+
+      <h3>3. Calculating Appliance Electricity Units (kWh)</h3>
+      <p><strong>1 Unit (1 kWh) = 1,000 Watts running for 1 Hour.</strong> Multiply your appliance's wattage by daily hours used, divide by 1,000, and multiply by your local electricity tariff per unit.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-links">
+      <button onclick="openModal('aboutModal')">About Us</button>
+      <button onclick="openModal('privacyModal')">Privacy Policy</button>
+      <button onclick="openModal('contactModal')">Contact Us</button>
+    </div>
+    <p>© <span id="year"></span> VoltSmart Calc. Free Electrical & Power Backup Calculators for Home & Business.</p>
+  </footer>
+
+  <!-- Legal Modals for AdSense Compliance -->
+  <div id="aboutModal" class="modal" onclick="closeModalOutside(event, 'aboutModal')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>About VoltSmart Calc</h3>
+        <button class="close-btn" onclick="closeModal('aboutModal')">✕</button>
+      </div>
+      <p>VoltSmart Calc is a free online utility platform designed to help homeowners, shopkeepers, and solar buyers make informed electrical and power-backup decisions without complex math. All calculations run instantly in your browser.</p>
+    </div>
+  </div>
+
+  <div id="privacyModal" class="modal" onclick="closeModalOutside(event, 'privacyModal')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Privacy Policy</h3>
+        <button class="close-btn" onclick="closeModal('privacyModal')">✕</button>
+      </div>
+      <p><strong>1. Data Collection:</strong> VoltSmart Calc does not collect, store, or transmit any personal data or numbers you enter into our calculators. All calculations happen locally on your device.</p>
+      <p style="margin-top:0.6rem;"><strong>2. Advertising & Cookies:</strong> We may use third-party advertising partners such as Google AdSense to serve ads when you visit our website. These partners may use cookies to display relevant advertisements based on your visits to this and other websites. You can opt out of personalized advertising through Google Ads Settings.</p>
+    </div>
+  </div>
+
+  <div id="contactModal" class="modal" onclick="closeModalOutside(event, 'contactModal')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Contact Us</h3>
+        <button class="close-btn" onclick="closeModal('contactModal')">✕</button>
+      </div>
+      <p>Have a suggestion for a new electrical calculator or spotted an issue? Reach out to our team anytime:</p>
+      <p style="margin-top:0.6rem;"><strong>Email:</strong> support@example.com</p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    let currencySymbol = "₹";
+
+    function updateCurrency() {
+      const val = document.getElementById("currencySelect").value;
+      currencySymbol = val === "INR" ? "₹" : "$";
+      document.querySelectorAll(".curr-sym").forEach(el => el.textContent = currencySymbol);
+
+      // Adjust realistic default rates when switching currency
+      if (val === "USD") {
+        document.getElementById("e_rate").value = "0.16";
+        document.getElementById("sol_bill").value = "150";
+        document.getElementById("sol_rate").value = "0.16";
+      } else {
+        document.getElementById("e_rate").value = "8";
+        document.getElementById("sol_bill").value = "4000";
+        document.getElementById("sol_rate").value = "8";
+      }
+      calcBill();
+      calcSolar();
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".calc-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    // 1. Backup Runtime Calculator
+    function calcBackup() {
+      const fan = (parseFloat(document.getElementById("b_fan").value) || 0) * 75;
+      const led = (parseFloat(document.getElementById("b_led").value) || 0) * 10;
+      const tv = (parseFloat(document.getElementById("b_tv").value) || 0) * 100;
+      const wifi = (parseFloat(document.getElementById("b_wifi").value) || 0) * 15;
+      const laptop = (parseFloat(document.getElementById("b_laptop").value) || 0) * 65;
+      const custom = parseFloat(document.getElementById("b_custom").value) || 0;
+
+      const totalWatts = fan + led + tv + wifi + laptop + custom;
+      const ah = parseFloat(document.getElementById("b_ah").value);
+      const volt = parseFloat(document.getElementById("b_volt").value);
+
+      const totalWh = ah * volt;
+      const usableWh = totalWh * 0.80; // 80% real-world inverter & DoD efficiency
+
+      document.getElementById("r1_watts").textContent = totalWatts.toLocaleString() + " W";
+      document.getElementById("r1_wh").textContent = totalWh.toLocaleString() + " Wh";
+
+      if (totalWatts <= 0) {
+        document.getElementById("r1_hours").textContent = "0 hrs";
+        return;
+      }
+
+      const rawHours = usableWh / totalWatts;
+      const hrs = Math.floor(rawHours);
+      const mins = Math.round((rawHours - hrs) * 60);
+
+      document.getElementById("r1_hours").textContent = `${hrs} hrs ${mins} mins`;
+    }
+
+    // 2. Inverter & Battery Sizing
+    function calcSizing() {
+      const watts = parseFloat(document.getElementById("s_watts").value) || 0;
+      const hours = parseFloat(document.getElementById("s_hours").value) || 0;
+      const pf = parseFloat(document.getElementById("s_pf").value) || 0.8;
+      const volt = parseFloat(document.getElementById("s_volt").value) || 12;
+
+      const minVA = Math.ceil((watts / pf) * 1.25 / 50) * 50;
+      const requiredAh = Math.ceil((watts * hours) / (volt * 0.80) / 10) * 10;
+      const safeWatts = Math.round(minVA * pf);
+
+      document.getElementById("r2_va").textContent = minVA.toLocaleString() + " VA";
+      document.getElementById("r2_ah").textContent = requiredAh.toLocaleString() + " Ah";
+      document.getElementById("r2_surge").textContent = safeWatts.toLocaleString() + " W";
+    }
+
+    // 3. Electricity Bill Estimator
+    function applyPreset() {
+      const val = document.getElementById("e_preset").value;
+      if (val !== "custom") {
+        document.getElementById("e_watts").value = val;
+      }
+      calcBill();
+    }
+
+    function calcBill() {
+      const watts = parseFloat(document.getElementById("e_watts").value) || 0;
+      const hours = parseFloat(document.getElementById("e_hours").value) || 0;
+      const rate = parseFloat(document.getElementById("e_rate").value) || 0;
+
+      const dayUnits = (watts * hours) / 1000;
+      const monthUnits = dayUnits * 30;
+      const yearUnits = dayUnits * 365;
+
+      const dayCost = dayUnits * rate;
+      const monthCost = monthUnits * rate;
+      const yearCost = yearUnits * rate;
+
+      document.getElementById("r3_day").textContent = currencySymbol + dayCost.toFixed(2);
+      document.getElementById("r3_day_u").textContent = `${dayUnits.toFixed(2)} Units (kWh) / day`;
+
+      document.getElementById("r3_month").textContent = currencySymbol + monthCost.toFixed(2);
+      document.getElementById("r3_month_u").textContent = `${monthUnits.toFixed(1)} Units (kWh) / month`;
+
+      document.getElementById("r3_year").textContent = currencySymbol + yearCost.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      document.getElementById("r3_year_u").textContent = `${yearUnits.toFixed(0)} Units (kWh) / year`;
+    }
+
+    // 4. Solar Sizing Calculator
+    function calcSolar() {
+      const bill = parseFloat(document.getElementById("sol_bill").value) || 0;
+      const rate = parseFloat(document.getElementById("sol_rate").value) || 1;
+      const sunHours = parseFloat(document.getElementById("sol_sun").value) || 5;
+      const panelWatt = parseFloat(document.getElementById("sol_panel").value) || 550;
+
+      const monthlyUnits = bill / rate;
+      const dailyUnits = monthlyUnits / 30;
+      // Accounting for ~80% real-world solar system performance ratio
+      const rawKw = dailyUnits / (sunHours * 0.80);
+      const recommendedKw = Math.max(1, Math.ceil(rawKw * 2) / 2); // Round up to nearest 0.5 kW
+
+      const numPanels = Math.ceil((recommendedKw * 1000) / panelWatt);
+      const roofArea = Math.round(recommendedKw * 100);
+      const estMonthlyGen = Math.round(recommendedKw * sunHours * 0.80 * 30);
+
+      document.getElementById("r4_kw").textContent = recommendedKw.toFixed(1) + " kW";
+      document.getElementById("r4_panels").textContent = numPanels + " Panels";
+      document.getElementById("r4_panels_sub").textContent = `Using ${panelWatt}W solar modules`;
+      document.getElementById("r4_area").textContent = roofArea.toLocaleString() + " sq.ft";
+      document.getElementById("r4_tip").innerHTML = `☀️ <strong>Estimated Generation:</strong> This system will produce roughly <strong>${estMonthlyGen.toLocaleString()} units (kWh) per month</strong>, offsetting up to 90–100% of your electricity bill.`;
+    }
+
+    // Modal Controls
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function closeModalOutside(e, id) { if (e.target.id === id) closeModal(id); }
+
+    // Initialize calculations on load
+    calcBackup();
+    calcSizing();
+    calcBill();
+    calcSolar();
+  </script>
+</body>
+</html>
